@@ -1,62 +1,45 @@
 ﻿using System;
-using System.Drawing;
-using System.IO;
-using System.Text;
 using System.Windows.Forms;
 
 namespace AbonentsApp
 {
     public partial class AbonentCreateForm : Form
     {
+        // Властивість, через яку головна форма забере дані
+        // Додайте цей рядок над NewAbonent
+        [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
+        public Abonent NewAbonent { get; set; }
+
         public AbonentCreateForm()
         {
             InitializeComponent();
-
-            txtLastname.TextChanged += ClearErrorOnInput;
-            txtFirstname.TextChanged += ClearErrorOnInput;
-            txtSecondname.TextChanged += ClearErrorOnInput;
-            txtPhone.TextChanged += ClearErrorOnInput;
-        }
-
-        private void btnCancel_Click(object sender, EventArgs e)
-        {
-            Close();
+            // ... ваші прив'язки подій ClearErrorOnInput ...
         }
 
         private void btnCreate_Click(object sender, EventArgs e)
         {
-            
-            bool isValid = true;
-
             if (string.IsNullOrWhiteSpace(txtLastname.Text))
             {
                 ShowError(txtLastname, lbInvalidLastname);
-                isValid = false;
+                return;
             }
 
-
-            if (isValid)
+            // Створюємо об'єкт, а не пишемо у файл
+            NewAbonent = new Abonent
             {
-                string lastName = txtLastname.Text.Trim();
-                string firstName = txtFirstname.Text.Trim();
-                string secondName = txtSecondname.Text.Trim();
-                string phone = txtPhone.Text.Trim();
-                string fileStorage = "contacts.txt";
+                LastName = txtLastname.Text.Trim(),
+                FirstName = txtFirstname.Text.Trim(),
+                SecondName = txtSecondname.Text.Trim(),
+                Phone = txtPhone.Text.Trim()
+            };
 
-                if (!File.Exists(fileStorage)) File.Create(fileStorage).Close();
-
-                File.AppendAllText(fileStorage,
-                    $"{lastName} {firstName} {secondName} {phone}{Environment.NewLine}",
-                    Encoding.UTF8);
-
-                DialogResult = DialogResult.OK;
-            }
+            DialogResult = DialogResult.OK;
+            Close();
         }
-
-        private void ShowError(TextBox tb, Label lb)
+            private void ShowError(TextBox tb, Label lb)
         {
             lb.Visible = true;
-            tb.Tag = "Invalid"; 
+            tb.Tag = "Invalid";
             tb.Refresh();
         }
 
@@ -66,10 +49,13 @@ namespace AbonentsApp
             if (tb.Tag?.ToString() == "Invalid")
             {
                 tb.Tag = null;
-                tb.Refresh(); 
-
+                tb.Refresh();
+                // Додайте тут перевірки для інших лейблів, якщо потрібно
                 if (tb == txtLastname) lbInvalidLastname.Visible = false;
             }
         }
-    }
+
+
+        private void btnCancel_Click(object sender, EventArgs e) => Close();
+    } 
 }
